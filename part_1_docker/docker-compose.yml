@@ -1,0 +1,62 @@
+services:
+  apache:
+    image: httpd:2.4
+    container_name: pr3_apache
+    ports:
+      - "8080:80"
+    volumes:
+      - ./apache/site:/usr/local/apache2/htdocs:ro
+    networks:
+      - app_net
+
+  mysql:
+    image: mysql:8.0
+    container_name: pr3_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: appdb
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppass
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - app_net
+
+  app:
+    build: ./app
+    container_name: pr3_app
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: mysql
+      DB_USER: appuser
+      DB_PASSWORD: apppass
+      DB_NAME: appdb
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - app_net
+
+  adminer:
+    image: adminer:latest
+    container_name: pr3_adminer
+    ports:
+      - "8081:8080"
+    depends_on:
+      - mysql
+    networks:
+      - app_net
+
+volumes:
+  mysql_data:
+
+networks:
+  app_net:
+    driver: bridge

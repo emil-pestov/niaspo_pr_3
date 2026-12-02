@@ -1,0 +1,14 @@
+services:
+  apache:
+    image: httpd:2.4
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./apache/md.conf:/usr/local/apache2/conf/extra/md.conf:ro
+      - apache_md:/usr/local/apache2/md
+    command: >
+      sh -c "echo 'Include conf/extra/md.conf' >> /usr/local/apache2/conf/httpd.conf && httpd-foreground"
+
+volumes:
+  apache_md:

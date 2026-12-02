@@ -1,0 +1,12 @@
+services:
+  server:
+    image: httpd:2.4
+    ports:
+      - "8080:80"
+    volumes:
+      - ./server/index.html:/usr/local/apache2/htdocs/index.html:ro
+  client:
+    build: ./client
+    command: python ./client.py
+    depends_on:
+      - server

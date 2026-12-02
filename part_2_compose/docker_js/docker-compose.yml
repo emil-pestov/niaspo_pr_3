@@ -1,0 +1,11 @@
+services:
+  server:
+    build: ./server
+    command: node server.js
+    ports:
+      - "1234:1234"
+  client:
+    build: ./client
+    command: node client.js
+    depends_on:
+      - server

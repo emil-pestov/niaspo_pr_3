@@ -1,0 +1,5 @@
+# Для реального домена замените localhost на ваш домен и укажите email в директиве tls
+localhost {
+    root * /usr/share/caddy
+    file_server
+}
